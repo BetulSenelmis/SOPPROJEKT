@@ -378,7 +378,7 @@ class AppFlowTests(unittest.TestCase):
         self.assertEqual(saved_state["profile"]["jobomraader"], ["Sundhed"])
         self.assertEqual(list(app.exception), [])
 
-    def test_account_signup_opens_saved_profile_without_forcing_questionnaire(self):
+    def test_account_signup_logs_in_and_opens_questionnaire(self):
         with patch.object(st, "rerun", lambda: None):
             app = AppTest.from_file(APP_PATH, default_timeout=60).run()
             self.assertEqual(app.session_state["selected_page"], "Start")
@@ -390,9 +390,10 @@ class AppFlowTests(unittest.TestCase):
             self.click(app, lambda button: button.label == "Opret konto")
 
         self.assertEqual(app.session_state["active_account"], "new_student")
-        self.assertEqual(app.session_state["selected_page"], "Start")
+        self.assertEqual(app.session_state["selected_page"], "Spørgeskema")
+        self.assertEqual(app.session_state["profile_step"], 1)
         self.assertFalse(app.session_state["profile_completed"])
-        self.assertTrue(any(button.label == "Kom i gang →" for button in app.button))
+        self.assertFalse(any(button.label == "Kom i gang →" for button in app.button))
         self.assertEqual(list(app.exception), [])
         self.click(app, lambda button: button.label == "Log ud")
         self.assertNotIn("active_account", app.session_state)

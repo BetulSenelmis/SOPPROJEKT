@@ -1448,7 +1448,10 @@ def start_guest_session(*, reset: bool = False) -> None:
 
 if "pending_account_login" in st.session_state:
     account = st.session_state.pop("pending_account_login")
+    pending_account_page = st.session_state.pop("pending_account_page", None)
     restore_account_state(account)
+    if pending_account_page:
+        st.session_state.selected_page = pending_account_page
 
 for key, default in ACCOUNT_STATE_DEFAULTS.items():
     if key not in st.session_state:
@@ -1751,6 +1754,7 @@ if selected_page == "Start":
                         try:
                             account = create_account(new_username, new_password)
                             st.session_state.pending_account_login = account
+                            st.session_state.pending_account_page = "Spørgeskema"
                             st.rerun()
                         except AccountError as error:
                             st.error(str(error))
