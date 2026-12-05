@@ -40,6 +40,7 @@ from matching_service import (
 MODEL = "phi3.5"
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 MATCHING_RULES_VERSION = 3
+APP_BUILD = "profile-flow-after-48240c2"
 AREAS = [
     "Teknologi og IT", "Matematik", "Naturvidenskab", "Medicin og sundhed",
     "Psykologi", "Mennesker og sociale forhold", "Samfund og politik",
@@ -1466,6 +1467,7 @@ if "pending_page" in st.session_state:
 
 with st.sidebar:
     st.subheader("Indstillinger")
+    st.caption(f"Build: {APP_BUILD}")
     if st.session_state.get("active_account"):
         st.caption(f"Logget ind som **{st.session_state.active_account}**")
         if st.button("Log ud", use_container_width=True):
