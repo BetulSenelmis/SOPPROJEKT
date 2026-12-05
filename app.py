@@ -1452,6 +1452,8 @@ if "pending_account_login" in st.session_state:
     restore_account_state(account)
     if pending_account_page:
         st.session_state.selected_page = pending_account_page
+    elif not st.session_state.profile_completed:
+        st.session_state.selected_page = "Spørgeskema"
 
 for key, default in ACCOUNT_STATE_DEFAULTS.items():
     if key not in st.session_state:

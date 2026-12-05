@@ -400,6 +400,20 @@ class AppFlowTests(unittest.TestCase):
         self.assertEqual(app.session_state["selected_page"], "Start")
         self.assertTrue(any(button.label == "Fortsæt som gæst →" for button in app.button))
 
+    def test_login_opens_questionnaire_when_profile_is_incomplete(self):
+        create_account("existing_student", "secure-password")
+        with patch.object(st, "rerun", lambda: None):
+            app = AppTest.from_file(APP_PATH, default_timeout=60).run()
+            self.widget(app, "text_input", "login_username").set_value("existing_student")
+            self.widget(app, "text_input", "login_password").set_value("secure-password")
+            self.click(app, lambda button: button.label == "Log ind")
+
+        self.assertEqual(app.session_state["active_account"], "existing_student")
+        self.assertEqual(app.session_state["selected_page"], "Spørgeskema")
+        self.assertEqual(app.session_state["profile_step"], 1)
+        self.assertFalse(app.session_state["profile_completed"])
+        self.assertEqual(list(app.exception), [])
+
     def test_guest_can_continue_without_account_and_end_guest_session(self):
         with patch.object(st, "rerun", lambda: None):
             app = AppTest.from_file(APP_PATH, default_timeout=60).run()
