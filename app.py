@@ -1446,6 +1446,28 @@ def start_guest_session(*, reset: bool = False) -> None:
     st.session_state.guest_mode = True
 
 
+def submit_account_creation() -> None:
+    st.session_state.pop("account_creation_error", None)
+    if st.session_state.new_password != st.session_state.confirm_password:
+        st.session_state.account_creation_error = "Adgangskoderne er ikke ens."
+        return
+
+    try:
+        account = create_account(
+            st.session_state.new_username,
+            st.session_state.new_password,
+        )
+    except AccountError as error:
+        st.session_state.account_creation_error = str(error)
+    except (OSError, sqlite3.Error, ValueError) as error:
+        st.session_state.account_creation_error = (
+            f"Kontoen kunne ikke oprettes: {error}"
+        )
+    else:
+        st.session_state.pending_account_login = account
+        st.session_state.pending_account_page = "Spørgeskema"
+
+
 if "pending_account_login" in st.session_state:
     account = st.session_state.pop("pending_account_login")
     pending_account_page = st.session_state.pop("pending_account_page", None)
@@ -1746,22 +1768,17 @@ if selected_page == "Start":
                     confirm_password = st.text_input(
                         "Gentag adgangskode", type="password", key="confirm_password"
                     )
-                    account_submitted = st.form_submit_button(
-                        "Opret konto", type="primary", use_container_width=True
+                    st.form_submit_button(
+                        "Opret konto",
+                        type="primary",
+                        use_container_width=True,
+                        on_click=submit_account_creation,
                     )
-                if account_submitted:
-                    if new_password != confirm_password:
-                        st.error("Adgangskoderne er ikke ens.")
-                    else:
-                        try:
-                            account = create_account(new_username, new_password)
-                            st.session_state.pending_account_login = account
-                            st.session_state.pending_account_page = "Spørgeskema"
-                            st.rerun()
-                        except AccountError as error:
-                            st.error(str(error))
-                        except (OSError, sqlite3.Error, ValueError) as error:
-                            st.error(f"Kontoen kunne ikke oprettes: {error}")
+                account_creation_error = st.session_state.pop(
+                    "account_creation_error", None
+                )
+                if account_creation_error:
+                    st.error(account_creation_error)
 
 elif selected_page == "Spørgeskema":
     form_steps = [

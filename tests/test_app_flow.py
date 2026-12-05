@@ -387,7 +387,7 @@ class AppFlowTests(unittest.TestCase):
             self.widget(app, "text_input", "new_username").set_value("new_student")
             self.widget(app, "text_input", "new_password").set_value("secure-password")
             self.widget(app, "text_input", "confirm_password").set_value("secure-password")
-            self.click(app, lambda button: button.label == "Opret konto")
+            self.click_once(app, lambda button: button.label == "Opret konto")
 
         self.assertEqual(app.session_state["active_account"], "new_student")
         self.assertEqual(app.session_state["selected_page"], "Spørgeskema")
@@ -399,6 +399,21 @@ class AppFlowTests(unittest.TestCase):
         self.assertNotIn("active_account", app.session_state)
         self.assertEqual(app.session_state["selected_page"], "Start")
         self.assertTrue(any(button.label == "Fortsæt som gæst →" for button in app.button))
+
+    def test_account_signup_shows_error_when_passwords_do_not_match(self):
+        with patch.object(st, "rerun", lambda: None):
+            app = AppTest.from_file(APP_PATH, default_timeout=60).run()
+            self.widget(app, "text_input", "new_username").set_value("new_student")
+            self.widget(app, "text_input", "new_password").set_value("secure-password")
+            self.widget(app, "text_input", "confirm_password").set_value(
+                "different-password"
+            )
+            self.click_once(app, lambda button: button.label == "Opret konto")
+
+        self.assertNotIn("active_account", app.session_state)
+        self.assertTrue(
+            any("Adgangskoderne er ikke ens." in item.value for item in app.error)
+        )
 
     def test_login_opens_questionnaire_when_profile_is_incomplete(self):
         create_account("existing_student", "secure-password")
