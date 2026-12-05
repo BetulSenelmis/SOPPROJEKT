@@ -1665,7 +1665,7 @@ if selected_page == "Start":
         )
         start_button_label = "Rediger min profil →"
     elif not st.session_state.get("active_account"):
-        welcome_title = "a Find din vej efter gymnasiet"
+        welcome_title = "Find din vej efter gymnasiet"
         welcome_copy = (
             "Du behøver ikke vide præcis, hvad du vil endnu. Studiekompas hjælper dig med "
             "at udforske uddannelser, der passer til dine interesser, faglige styrker og "
@@ -1673,7 +1673,7 @@ if selected_page == "Start":
         )
         start_button_label = "Fortsæt som gæst →"
     else:
-        welcome_title = "a Find din vej efter gymnasiet"
+        welcome_title = "Find din vej efter gymnasiet"
         welcome_copy = (
             "Du behøver ikke vide præcis, hvad du vil endnu. Studiekompas hjælper dig med "
             "at udforske uddannelser, der passer til dine interesser, faglige styrker og "
