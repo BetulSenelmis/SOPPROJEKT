@@ -142,7 +142,7 @@ theme_background = (
 st.markdown(
     """
     <style>
-    .stApp {
+    .stApp, [data-testid="stSidebar"] {
         THEME_VARIABLES;
         background: THEME_BACKGROUND;
         color: var(--text);
