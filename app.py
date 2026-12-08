@@ -128,10 +128,11 @@ theme_tokens = {
     "text": "#191a2e",
     "muted": "#42445b",
     "border": "#d1d2e0",
-    "input": "#ffffff",
+    "input": "#f3f4fa",
     "active": "#4538a8",
 }
 theme_variables = "; ".join(f"--{name}: {value}" for name, value in theme_tokens.items())
+theme_scheme = "dark" if st.session_state.theme == "Mørk" else "light"
 theme_background = (
     "radial-gradient(ellipse at 5% 0%, rgba(91, 79, 179, .22), transparent 34rem), "
     "radial-gradient(ellipse at 100% 22%, rgba(123, 75, 136, .16), transparent 30rem), var(--page)"
@@ -142,8 +143,11 @@ theme_background = (
 st.markdown(
     """
     <style>
-    .stApp, [data-testid="stSidebar"] {
+    :root {
         THEME_VARIABLES;
+        color-scheme: THEME_SCHEME;
+    }
+    .stApp {
         background: THEME_BACKGROUND;
         color: var(--text);
     }
@@ -244,9 +248,50 @@ st.markdown(
         background: var(--surface);
         transition: border-color .15s ease, background .15s ease;
     }
+    [data-testid="stMain"] [data-testid="stRadioOption"] {
+        min-height: 2.7rem;
+        margin: .15rem .2rem .15rem 0;
+        padding: .55rem .8rem;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        background: var(--surface);
+        color: var(--text);
+        transition: border-color .15s ease, background .15s ease;
+    }
     [data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
         border-color: #796be2;
         background: var(--surface-soft);
+    }
+    [data-testid="stMain"] [data-testid="stRadioOption"][data-selected="true"] {
+        border-color: #796be2;
+        background: var(--surface-soft);
+    }
+    [data-testid="stRadioOption"][data-selected="true"] > div > div:first-child {
+        border: 1px solid #796be2 !important;
+        background: #796be2 !important;
+    }
+    [data-testid="stSlider"] [role="group"][data-orientation="horizontal"] > [data-rac][data-orientation="horizontal"] > div:first-child {
+        filter: hue-rotate(246deg) saturate(.7);
+    }
+    [data-testid="stSlider"] [data-rac][style*="left:"] {
+        background: #796be2 !important;
+    }
+    [data-testid="stSliderThumbValue"] {
+        border-color: #796be2 !important;
+        color: var(--text);
+        background: var(--surface);
+    }
+    [data-testid="stCheckbox"] [data-selected="true"] {
+        border-color: #796be2 !important;
+        background: #796be2 !important;
+    }
+    [data-testid="stCheckbox"] label > div:first-of-type {
+        border-color: var(--border) !important;
+        background: var(--input) !important;
+    }
+    [data-testid="stCheckbox"] label:has(input:checked) > div:first-of-type {
+        border-color: #796be2 !important;
+        background: #796be2 !important;
     }
     [data-testid="stMain"] [data-testid="stMultiSelect"] [data-baseweb="tag"] {
         border: 1px solid var(--border);
@@ -285,12 +330,63 @@ st.markdown(
     [data-baseweb="input"] input, [data-baseweb="textarea"] textarea {
         -webkit-text-fill-color: var(--text);
     }
+    [data-testid="stTextInputRootElement"],
+    [data-testid="stSelectbox"] [role="group"],
+    [data-testid="stMultiSelect"] [role="group"],
+    [data-testid="stTextAreaRootElement"] {
+        border: 1px solid var(--border) !important;
+        border-radius: 13px !important;
+        background: var(--input) !important;
+        color: var(--text) !important;
+    }
+    [data-testid="stTextInputField"],
+    [data-testid="stSelectbox"] input,
+    [data-testid="stMultiSelect"] input,
+    [data-testid="stTextArea"] textarea {
+        border-color: var(--border) !important;
+        background: transparent !important;
+        color: var(--text) !important;
+        -webkit-text-fill-color: var(--text) !important;
+    }
+    [data-testid="stSelectbox"] svg,
+    [data-testid="stMultiSelect"] svg {
+        color: var(--muted) !important;
+        fill: currentColor !important;
+    }
+    [data-testid="stTextInputRootElement"]:focus-within,
+    [data-testid="stSelectbox"] [role="group"]:focus-within,
+    [data-testid="stMultiSelect"] [role="group"]:focus-within,
+    [data-testid="stTextAreaRootElement"]:focus-within {
+        border-color: #796be2 !important;
+        box-shadow: 0 0 0 1px #796be2;
+    }
     [data-baseweb="input"] input::placeholder,
-    [data-baseweb="textarea"] textarea::placeholder {
+    [data-baseweb="textarea"] textarea::placeholder,
+    [data-testid="stTextInputField"]::placeholder,
+    [data-testid="stSelectbox"] input::placeholder,
+    [data-testid="stMultiSelect"] input::placeholder,
+    [data-testid="stTextArea"] textarea::placeholder {
         color: var(--muted);
         -webkit-text-fill-color: var(--muted);
         opacity: 1;
     }
+    [role="listbox"] {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface) !important;
+        color: var(--text);
+    }
+    [role="option"] {
+        background: var(--surface);
+        color: var(--text) !important;
+    }
+    [role="option"]:hover,
+    [role="option"][aria-selected="true"],
+    [role="option"][data-selected="true"] {
+        background: var(--surface-soft) !important;
+        color: var(--text) !important;
+    }
+    input[type="checkbox"], input[type="radio"] { accent-color: #796be2; }
     [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] *,
     [data-testid="stWidgetLabel"] small { color: var(--muted) !important; }
     [data-testid="stBottom"] {
@@ -455,7 +551,16 @@ st.markdown(
         border-radius: 12px;
         transition: background .15s ease, border-color .15s ease;
     }
+    .st-key-top_navigation [data-testid="stRadioOption"] {
+        padding: .5rem .75rem;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        transition: background .15s ease, border-color .15s ease;
+    }
     .st-key-top_navigation [data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child {
+        display: none;
+    }
+    .st-key-top_navigation [data-testid="stRadioOption"] > div > div:first-child {
         display: none;
     }
     .st-key-top_navigation [data-testid="stRadio"] label[data-baseweb="radio"] input {
@@ -472,10 +577,22 @@ st.markdown(
         border-color: var(--border);
         background: var(--surface);
     }
+    .st-key-top_navigation [data-testid="stRadioOption"][data-selected="true"] {
+        border-color: var(--border);
+        background: var(--surface);
+    }
     .st-key-top_navigation [data-testid="stRadio"] p {
         color: var(--text) !important;
         font-size: .9rem;
         font-weight: 600;
+    }
+    [data-testid="stTabs"] [role="tab"] {
+        color: var(--muted) !important;
+    }
+    [data-testid="stTabs"] [role="tab"][aria-selected="true"],
+    [data-testid="stTabs"] [role="tab"][data-selected="true"] {
+        color: var(--active) !important;
+        border-bottom-color: var(--active) !important;
     }
     .flow-label {
         display: flex;
@@ -603,6 +720,11 @@ st.markdown(
         border-radius: 16px;
         background: var(--surface);
     }
+    [data-testid="stExpander"] summary {
+        background: var(--surface-soft);
+        color: var(--text);
+    }
+    [data-testid="stExpanderDetails"] { background: var(--surface); }
     [data-testid="stChatMessage"] { padding: .9rem 1rem; }
     .stApp hr { border-color: var(--border); }
     #MainMenu, footer { visibility: hidden; }
@@ -621,7 +743,9 @@ st.markdown(
         .summary-item { align-items: flex-start; flex-direction: column; gap: .15rem; }
     }
     </style>
-    """.replace("THEME_VARIABLES", theme_variables).replace("THEME_BACKGROUND", theme_background),
+    """.replace("THEME_VARIABLES", theme_variables)
+    .replace("THEME_SCHEME", theme_scheme)
+    .replace("THEME_BACKGROUND", theme_background),
     unsafe_allow_html=True,
 )
 
