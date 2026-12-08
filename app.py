@@ -410,6 +410,18 @@ st.markdown(
     [data-testid="stChatInput"] button { color: var(--muted); }
     [data-testid="stAlert"] { border-color: var(--border); }
     [data-testid="stAlert"] p { color: var(--text); }
+    [data-testid="stSidebar"] [data-testid="stAlertContainer"] {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface-soft) !important;
+        color: var(--text) !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stAlertContainer"] * {
+        color: var(--text) !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stAlertContainer"] p {
+        font-weight: 500;
+    }
     [data-testid="stDataFrame"], [data-testid="stJson"] {
         border: 1px solid var(--border);
         border-radius: 12px;
